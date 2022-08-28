@@ -68,6 +68,7 @@ namespace XeniaBuilder
             x = runCommand("xb.bat", "build --config=release", dir).Result;
             Console.WriteLine("Xenia build complete.");
             File.Copy("build\\bin\\Windows\\Release\\xenia_canary.exe", exeDir+"\\xenia_canary.exe");
+            File.Copy("build\\bin\\Windows\\Release\\xenia_canary.exe", "H:\\xenia\\xenia_canary.exe");
             //Directory.Delete("build",true);
             Console.ReadKey();
         }
