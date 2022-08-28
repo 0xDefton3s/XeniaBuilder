@@ -176,7 +176,7 @@ index aaf7983a8..ae8fe4e91 100644
  
  }  // namespace ui
 diff --git a/src/xenia/ui/window_win.cc b/src/xenia/ui/window_win.cc
-index 1de3e0448..cdb7bf86d 100644
+index 1de3e0448..cc0b5dadc 100644
 --- a/src/xenia/ui/window_win.cc
 +++ b/src/xenia/ui/window_win.cc
 @@ -25,6 +25,21 @@
@@ -418,10 +418,10 @@ index 1de3e0448..cdb7bf86d 100644
 +
 +                std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 +                if (input.mouse.x > 0) {
-+                    SetMouseX(32767);
++                    SetMouseX(SHRT_MAX);
 +                    SetLastMouseMoveLeft(now);
 +                } else if (input.mouse.x < 0) {
-+                    SetMouseX(-32767);
++                    SetMouseX(SHRT_MIN);
 +                    SetLastMouseMoveRight(now);
 +                } else {
 +					SetMouseX(0);
@@ -430,10 +430,10 @@ index 1de3e0448..cdb7bf86d 100644
 +				}
 +
 +                if (input.mouse.y < 0) {
-+                    SetMouseY(32767);
++                    SetMouseY(SHRT_MAX);
 +                    SetLastMouseMoveUp(now);
 +                } else if (input.mouse.y > 0) {
-+                    SetMouseY(-32767);
++                    SetMouseY(SHRT_MIN);
 +                    SetLastMouseMoveDown(now);
 +                } else {
 +                    SetMouseY(0);
@@ -445,8 +445,8 @@ index 1de3e0448..cdb7bf86d 100644
 +				// otherwise it'll overflow when going negative.
 +				// Didn't happen before some minor changes in the code, doesn't seem to go away
 +				// so it's going to have to be like this.
-+				if (raw->data.mouse.usButtonFlags & RI_MOUSE_WHEEL)
-+					input.mouse.wheel = (*(short*)&raw->data.mouse.usButtonData) / WHEEL_DELTA;
++				/*if (raw->data.mouse.usButtonFlags & RI_MOUSE_WHEEL)
++					input.mouse.wheel = (*(short*)&raw->data.mouse.usButtonData) / WHEEL_DELTA;*/
 +			}
 +		} break;
    }
