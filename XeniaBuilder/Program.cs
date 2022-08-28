@@ -56,18 +56,19 @@ namespace XeniaBuilder
             if (Directory.Exists("build")) Directory.Delete("build",true);
             Console.WriteLine("Xenia updating...");
             x= runCommand("git", "checkout "+branch, dir).Result;
+            x= runCommand("git", "reset --hard", dir).Result;
             x= runCommand("git", "pull --rebase", dir).Result;
             x= runCommand("git", "-c fetch.recurseSubmodules=on-demand submodule update --init", dir).Result;
             x= runCommand("xb.bat", "premake", dir).Result;
             Console.WriteLine("Xenia updated.");
             Console.WriteLine("Xenia patching...");
-            x = runCommand("git", "apply --reject --whitespace=fix Deftones.patch", dir).Result;
+            x = runCommand("git", "apply --reject --whitespace=fix "+ exeDir + "\\Deftones.patch", dir).Result;
             Console.WriteLine("Xenia patched.");
             Console.WriteLine("Xenia building...");
             x = runCommand("xb.bat", "build --config=release", dir).Result;
             Console.WriteLine("Xenia build complete.");
             File.Copy("build\\bin\\Windows\\Release\\xenia_canary.exe", exeDir+"\\xenia_canary.exe");
-            Directory.Delete("build",true);
+            //Directory.Delete("build",true);
             Console.ReadKey();
         }
     }
