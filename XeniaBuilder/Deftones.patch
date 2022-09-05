@@ -12,7 +12,7 @@ index d401eaed2..baaa20ac6 100644
  EmulatorWindow::EmulatorWindow(Emulator* emulator,
                                 ui::WindowedAppContext& app_context)
 diff --git a/src/xenia/app/xenia_main.cc b/src/xenia/app/xenia_main.cc
-index 5eb763b17..5993469a6 100644
+index 03cccc07c..f198fe001 100644
 --- a/src/xenia/app/xenia_main.cc
 +++ b/src/xenia/app/xenia_main.cc
 @@ -65,7 +65,7 @@
@@ -37,6 +37,19 @@ index 801f7ac8a..e72556d26 100644
  std::filesystem::path config_folder;
  std::filesystem::path config_path;
  std::string game_config_suffix = ".config.toml";
+diff --git a/src/xenia/gpu/gpu_flags.cc b/src/xenia/gpu/gpu_flags.cc
+index ce7ac9bcc..21c7c0f5c 100644
+--- a/src/xenia/gpu/gpu_flags.cc
++++ b/src/xenia/gpu/gpu_flags.cc
+@@ -18,7 +18,7 @@ DEFINE_path(
+     "For shader debugging, path to dump GPU shaders to as they are compiled.",
+     "GPU");
+ 
+-DEFINE_bool(vsync, true, "Enable VSYNC.", "GPU");
++DEFINE_bool(vsync, false, "Enable VSYNC.", "GPU");
+ 
+ DEFINE_uint64(vsync_interval, 16,
+               "VSYNC interval. Value is frametime in milliseconds.", "GPU");
 diff --git a/src/xenia/hid/winkey/winkey_binding_table.inc b/src/xenia/hid/winkey/winkey_binding_table.inc
 index c11b277a0..3ce1bbac4 100644
 --- a/src/xenia/hid/winkey/winkey_binding_table.inc
@@ -117,7 +130,7 @@ index 53c5ef359..fb0b46849 100644
    if (window()->HasFocus() && is_active()) {
      bool capital = IsKeyToggled(VK_CAPITAL) || IsKeyDown(VK_SHIFT);
 diff --git a/src/xenia/ui/window.cc b/src/xenia/ui/window.cc
-index ed00afc6b..61f408641 100644
+index ed00afc6b..1cb1f0bf2 100644
 --- a/src/xenia/ui/window.cc
 +++ b/src/xenia/ui/window.cc
 @@ -738,5 +738,45 @@ void Window::PropagateEventThroughInputListeners(
@@ -130,38 +143,38 @@ index ed00afc6b..61f408641 100644
 +std::chrono::steady_clock::time_point Window::GetLastMouseMoveX() { return defto_last_mouse_move_x_; }
 +std::chrono::steady_clock::time_point Window::GetLastMouseMoveY() { return defto_last_mouse_move_y_; }
 +void Window::SetMouseX(uint16_t new_x, bool right, std::chrono::steady_clock::time_point now) {
-+	defto_mouse_x_ = new_x;
-+	defto_last_mouse_move_x_ = now;
-+	if(right==true) {
-+		defto_mouse_using_x_left_ = false;
-+		defto_mouse_using_x_right_ = true;
-+	}else{
-+		defto_mouse_using_x_left_ = true;
-+		defto_mouse_using_x_right_ = false;
-+	}
++  defto_mouse_x_ = new_x;
++  defto_last_mouse_move_x_ = now;
++  if(right==true) {
++    defto_mouse_using_x_left_ = false;
++    defto_mouse_using_x_right_ = true;
++  }else{
++    defto_mouse_using_x_left_ = true;
++    defto_mouse_using_x_right_ = false;
++  }
 +}
 +void Window::SetMouseY(uint16_t new_y, bool down, std::chrono::steady_clock::time_point now) {
-+	defto_mouse_y_ = new_y;
-+	defto_last_mouse_move_y_ = now;
-+	if(down==true) {
-+		defto_mouse_using_y_up_ = false;
-+		defto_mouse_using_y_down_ = true;
-+	}else{
-+		defto_mouse_using_y_up_ = true;
-+		defto_mouse_using_y_down_ = false;
-+	}
++  defto_mouse_y_ = new_y;
++  defto_last_mouse_move_y_ = now;
++  if(down==true) {
++    defto_mouse_using_y_up_ = false;
++    defto_mouse_using_y_down_ = true;
++  }else{
++    defto_mouse_using_y_up_ = true;
++    defto_mouse_using_y_down_ = false;
++  }
 +}
 +bool Window::IsMouseXUsing(bool right) {
-+	if(right==true)
-+		return defto_mouse_using_x_right_;
-+	else
-+		return defto_mouse_using_x_left_;
++  if(right==true)
++    return defto_mouse_using_x_right_;
++  else
++    return defto_mouse_using_x_left_;
 +}
 +bool Window::IsMouseYUsing(bool down) {
-+	if(down==true)
-+		return defto_mouse_using_y_down_;
-+	else
-+		return defto_mouse_using_y_up_;
++  if(down==true)
++    return defto_mouse_using_y_down_;
++  else
++    return defto_mouse_using_y_up_;
 +}
 +
  }  // namespace ui
@@ -213,7 +226,7 @@ index aaf7983a8..c6da29a80 100644
  
  }  // namespace ui
 diff --git a/src/xenia/ui/window_win.cc b/src/xenia/ui/window_win.cc
-index 1de3e0448..68cb96fa8 100644
+index 1de3e0448..891bf1792 100644
 --- a/src/xenia/ui/window_win.cc
 +++ b/src/xenia/ui/window_win.cc
 @@ -25,6 +25,21 @@
@@ -399,7 +412,7 @@ index 1de3e0448..68cb96fa8 100644
 +    const double elapsed_y  = std::chrono::duration_cast<std::chrono::microseconds>(now - GetLastMouseMoveY()).count() / cvars::mouse_elapsed_y;
 +
 +    if (elapsed_x > cvars::mouse_interval_x) SetMouseX(0,false,now);
-+	if (elapsed_y > cvars::mouse_interval_y) SetMouseY(0,true,now);
++  if (elapsed_y > cvars::mouse_interval_y) SetMouseY(0,true,now);
 +  }
 +}
 +
@@ -424,29 +437,29 @@ index 1de3e0448..68cb96fa8 100644
 +        input.mouse.y = raw->data.mouse.lLastY;
 +
 +        std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
-+        if(abs(input.mouse.x)>=4)
-+		{
-+			if (input.mouse.x > 0) {
-+				SetMouseX(SHRT_MAX,true,now);
-+			} else if (input.mouse.x < 0) {
-+				SetMouseX(SHRT_MIN,false,now);
-+			}
++        if(abs(input.mouse.x)>=2)
++    {
++      if (input.mouse.x > 0) {
++        SetMouseX(SHRT_MAX,true,now);
++      } else if (input.mouse.x < 0) {
++        SetMouseX(SHRT_MIN,false,now);
++      }
 +        }/*else{
-+			const double elapsed_x  = std::chrono::duration_cast<std::chrono::microseconds>(now - GetLastMouseMoveX()).count() / cvars::mouse_elapsed_x;
-+			if (elapsed_x > cvars::mouse_interval_x) SetMouseX(0,false,now);
-+		}*/
++      const double elapsed_x  = std::chrono::duration_cast<std::chrono::microseconds>(now - GetLastMouseMoveX()).count() / cvars::mouse_elapsed_x;
++      if (elapsed_x > cvars::mouse_interval_x) SetMouseX(0,false,now);
++    }*/
 +
-+		if(abs(input.mouse.y)>=4)
-+		{
-+			if (input.mouse.y > 0) {
-+				SetMouseY(SHRT_MIN,true,now);
-+			} else if (input.mouse.y < 0) {
-+				SetMouseY(SHRT_MAX,false,now);
-+			}
++    if(abs(input.mouse.y)>=2)
++    {
++      if (input.mouse.y > 0) {
++        SetMouseY(SHRT_MIN,true,now);
++      } else if (input.mouse.y < 0) {
++        SetMouseY(SHRT_MAX,false,now);
++      }
 +        }/*else{
-+			const double elapsed_y  = std::chrono::duration_cast<std::chrono::microseconds>(now - GetLastMouseMoveY()).count() / cvars::mouse_elapsed_y;
-+			if (elapsed_y > cvars::mouse_interval_y) SetMouseY(0,true,now);
-+		}*/
++      const double elapsed_y  = std::chrono::duration_cast<std::chrono::microseconds>(now - GetLastMouseMoveY()).count() / cvars::mouse_elapsed_y;
++      if (elapsed_y > cvars::mouse_interval_y) SetMouseY(0,true,now);
++    }*/
 +
 +        // Wheel data needs to be pointer casted to interpret an unsigned short as a short, with no conversion
 +        // otherwise it'll overflow when going negative.
