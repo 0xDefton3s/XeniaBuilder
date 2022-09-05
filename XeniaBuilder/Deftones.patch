@@ -12,7 +12,7 @@ index d401eaed2..baaa20ac6 100644
  EmulatorWindow::EmulatorWindow(Emulator* emulator,
                                 ui::WindowedAppContext& app_context)
 diff --git a/src/xenia/app/xenia_main.cc b/src/xenia/app/xenia_main.cc
-index 5eb763b17..f198fe001 100644
+index 5eb763b17..5993469a6 100644
 --- a/src/xenia/app/xenia_main.cc
 +++ b/src/xenia/app/xenia_main.cc
 @@ -65,7 +65,7 @@
@@ -24,15 +24,6 @@ index 5eb763b17..f198fe001 100644
                "HID");
  
  DEFINE_path(
-@@ -94,7 +94,7 @@ DEFINE_bool(mount_cache, false, "Enable cache mount", "Storage");
- DEFINE_transient_path(target, "",
-                       "Specifies the target .xex or .iso to execute.",
-                       "General");
--DEFINE_transient_bool(portable, false,
-+DEFINE_transient_bool(portable, true,
-                       "Specifies if Xenia should run in portable mode.",
-                       "General");
- 
 diff --git a/src/xenia/config.cc b/src/xenia/config.cc
 index 801f7ac8a..e72556d26 100644
 --- a/src/xenia/config.cc
