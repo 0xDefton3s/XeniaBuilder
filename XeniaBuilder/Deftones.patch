@@ -226,7 +226,7 @@ index aaf7983a8..c6da29a80 100644
  
  }  // namespace ui
 diff --git a/src/xenia/ui/window_win.cc b/src/xenia/ui/window_win.cc
-index 1de3e0448..891bf1792 100644
+index 1de3e0448..343b18350 100644
 --- a/src/xenia/ui/window_win.cc
 +++ b/src/xenia/ui/window_win.cc
 @@ -25,6 +25,21 @@
@@ -394,8 +394,8 @@ index 1de3e0448..891bf1792 100644
  }
  
 +//Deftones
-+DEFINE_double(mouse_interval_x, 45.0, "Mouse X Interval","HID");
-+DEFINE_double(mouse_elapsed_x, 1500.0, "Mouse X Timing","HID");
++DEFINE_double(mouse_interval_x, 40.0, "Mouse X Interval","HID");
++DEFINE_double(mouse_elapsed_x, 1000.0, "Mouse X Timing","HID");
 +DEFINE_double(mouse_interval_y, 35.0, "Mouse Y Interval","HID");
 +DEFINE_double(mouse_elapsed_y, 800.0, "Mouse Y Timing","HID");
 +
