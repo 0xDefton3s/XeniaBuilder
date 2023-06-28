@@ -1,18 +1,18 @@
 diff --git a/src/xenia/app/emulator_window.cc b/src/xenia/app/emulator_window.cc
-index d401eaed2..baaa20ac6 100644
+index d71c903ba..bd340abfe 100644
 --- a/src/xenia/app/emulator_window.cc
 +++ b/src/xenia/app/emulator_window.cc
-@@ -133,7 +133,7 @@ using xe::ui::KeyEvent;
- using xe::ui::MenuItem;
- using xe::ui::UIEvent;
+@@ -155,7 +155,7 @@ using namespace xe::hid;
+ using namespace xe::gpu;
  
+ const std::string kRecentlyPlayedTitlesFilename = "recent.toml";
 -const std::string kBaseTitle = "Xenia-canary";
 +const std::string kBaseTitle = "Xenia-canary (Deftones-CustomBuild)";
  
  EmulatorWindow::EmulatorWindow(Emulator* emulator,
                                 ui::WindowedAppContext& app_context)
 diff --git a/src/xenia/app/xenia_main.cc b/src/xenia/app/xenia_main.cc
-index 03cccc07c..f198fe001 100644
+index b7e29bf34..9a426e6e4 100644
 --- a/src/xenia/app/xenia_main.cc
 +++ b/src/xenia/app/xenia_main.cc
 @@ -65,7 +65,7 @@
@@ -51,13 +51,13 @@ index ce7ac9bcc..21c7c0f5c 100644
  DEFINE_uint64(vsync_interval, 16,
                "VSYNC interval. Value is frametime in milliseconds.", "GPU");
 diff --git a/src/xenia/hid/winkey/winkey_binding_table.inc b/src/xenia/hid/winkey/winkey_binding_table.inc
-index c11b277a0..3ce1bbac4 100644
+index 253f8fdae..4b986f337 100644
 --- a/src/xenia/hid/winkey/winkey_binding_table.inc
 +++ b/src/xenia/hid/winkey/winkey_binding_table.inc
-@@ -11,28 +11,35 @@
- // constructing various tables.
+@@ -12,28 +12,35 @@
  
  // clang-format off
+ XE_HID_WINKEY_BINDING(Guide,       "GUIDE"              , keybind_guide            , "0x08")
 -XE_HID_WINKEY_BINDING(DpadLeft,    "DPAD_LEFT"          , keybind_dpad_left        , "^A"  )
 -XE_HID_WINKEY_BINDING(DpadRight,   "DPAD_RIGHT"         , keybind_dpad_right       , "^D"  )
 -XE_HID_WINKEY_BINDING(DpadDown,    "DPAD_DOWN"          , keybind_dpad_down        , "^S"  )
@@ -115,7 +115,7 @@ index c11b277a0..3ce1bbac4 100644
 +XE_HID_WINKEY_BINDING(RShoulder,   "RIGHT_SHOULDER"     , keybind_right_shoulder_2   , "0x11"   )
  // clang-format on
 diff --git a/src/xenia/hid/winkey/winkey_input_driver.cc b/src/xenia/hid/winkey/winkey_input_driver.cc
-index 53c5ef359..fb0b46849 100644
+index 8fdb8f6e7..955fe1d82 100644
 --- a/src/xenia/hid/winkey/winkey_input_driver.cc
 +++ b/src/xenia/hid/winkey/winkey_input_driver.cc
 @@ -134,8 +134,8 @@ X_RESULT WinKeyInputDriver::GetState(uint32_t user_index,
@@ -124,8 +124,8 @@ index 53c5ef359..fb0b46849 100644
    int16_t thumb_ly = 0;
 -  int16_t thumb_rx = 0;
 -  int16_t thumb_ry = 0;
-+  uint16_t thumb_rx = window()->GetMouseX();
-+  uint16_t thumb_ry = window()->GetMouseY();
++  int16_t thumb_rx = window()->GetMouseX();
++  int16_t thumb_ry = window()->GetMouseY();
  
    if (window()->HasFocus() && is_active()) {
      bool capital = IsKeyToggled(VK_CAPITAL) || IsKeyDown(VK_SHIFT);
@@ -180,7 +180,7 @@ index ed00afc6b..1cb1f0bf2 100644
  }  // namespace ui
  }  // namespace xe
 diff --git a/src/xenia/ui/window.h b/src/xenia/ui/window.h
-index aaf7983a8..c6da29a80 100644
+index aaf7983a8..ea0095bb6 100644
 --- a/src/xenia/ui/window.h
 +++ b/src/xenia/ui/window.h
 @@ -16,6 +16,7 @@
@@ -208,10 +208,11 @@ index aaf7983a8..c6da29a80 100644
   protected:
    // The receiver, which must never be instantiated in the Window object itself
    // (rather, usually it should be created as a local variable, because only
-@@ -718,6 +729,16 @@ class Window {
+@@ -718,6 +729,17 @@ class Window {
    // complex than just a small state update, and recursive painting is
    // completely unsupported by the Presenter.
    bool is_painting_ = false;
++
 +  //Deftones
 +  int16_t defto_mouse_x_ = 0;
 +  int16_t defto_mouse_y_ = 0;
@@ -226,7 +227,7 @@ index aaf7983a8..c6da29a80 100644
  
  }  // namespace ui
 diff --git a/src/xenia/ui/window_win.cc b/src/xenia/ui/window_win.cc
-index 1de3e0448..343b18350 100644
+index 1de3e0448..77ee69e0a 100644
 --- a/src/xenia/ui/window_win.cc
 +++ b/src/xenia/ui/window_win.cc
 @@ -25,6 +25,21 @@
@@ -269,115 +270,79 @@ index 1de3e0448..343b18350 100644
 +  rid[0].dwFlags = RIDEV_INPUTSINK;
 +  rid[0].hwndTarget = hwnd_;
 +  RegisterRawInputDevices(rid, 1, sizeof(rid[0]));
-+  // End of resgistering.
++  // End of registering.
 +
    if (IsFullscreen()) {
      // Go fullscreen after setting up everything related to the placement of the
      // non-fullscreen window.
-@@ -289,20 +320,30 @@ bool Win32Window::OpenImpl() {
+@@ -289,6 +320,10 @@ bool Win32Window::OpenImpl() {
      SetCapture(hwnd_);
    }
  
--  cursor_currently_auto_hidden_ = false;
--  CursorVisibility cursor_visibility = GetCursorVisibility();
--  if (cursor_visibility != CursorVisibility::kVisible) {
-+  //Deftones
++  // Deftones
 +  if (IsFullscreen())
 +      SetCursorVisibility(CursorVisibility::kHidden);
 +  else{
-+    cursor_currently_auto_hidden_ = false;
-+    CursorVisibility cursor_visibility = GetCursorVisibility();
-+    if (cursor_visibility != CursorVisibility::kVisible) {
-     if (cursor_visibility == CursorVisibility::kAutoHidden) {
-       if (!GetCursorPos(&cursor_auto_hide_last_screen_pos_)) {
--        cursor_auto_hide_last_screen_pos_.x = LONG_MAX;
--        cursor_auto_hide_last_screen_pos_.y = LONG_MAX;
-+      cursor_auto_hide_last_screen_pos_.x = LONG_MAX;
-+      cursor_auto_hide_last_screen_pos_.y = LONG_MAX;
-       }
-       cursor_currently_auto_hidden_ = true;
-     }
+   cursor_currently_auto_hidden_ = false;
+   CursorVisibility cursor_visibility = GetCursorVisibility();
+   if (cursor_visibility != CursorVisibility::kVisible) {
+@@ -302,6 +337,13 @@ bool Win32Window::OpenImpl() {
      // OnFocusUpdate needs to be done before this.
      SetCursorIfFocusedOnClientArea(nullptr);
-+    }
    }
- 
++  }
++
++  // Deftones
 +  CreateThread(NULL, 0, MouseResetThread, (void*)this, 0, NULL);
 +
 +  /*AllocConsole();
 +  freopen("CONOUT$", "w", stdout);*/
-+
+ 
    return true;
  }
- 
-@@ -807,36 +848,63 @@ bool Win32Window::HandleMouse(UINT message, WPARAM wParam, LPARAM lParam,
+@@ -807,6 +849,10 @@ bool Win32Window::HandleMouse(UINT message, WPARAM wParam, LPARAM lParam,
      ScreenToClient(hwnd_, &client_pos);
    }
  
--  if (GetCursorVisibility() == CursorVisibility::kAutoHidden) {
-+  //Deftones
++  // Deftones
 +  if (IsFullscreen())
 +      SetCursorVisibility(CursorVisibility::kHidden);
 +  else{
-+    if (GetCursorVisibility() == CursorVisibility::kAutoHidden) {
+   if (GetCursorVisibility() == CursorVisibility::kAutoHidden) {
      POINT screen_pos = {message_x, message_y};
      if (message_pos_is_screen || ClientToScreen(hwnd_, &screen_pos)) {
-       if (screen_pos.x != cursor_auto_hide_last_screen_pos_.x ||
--          screen_pos.y != cursor_auto_hide_last_screen_pos_.y) {
--        // WM_MOUSEMOVE messages followed by WM_SETCURSOR may be sent for
--        // reasons not always involving actual mouse movement performed by the
--        // user. They're sent when the position of the cursor relative to the
--        // client area has been changed, as well as other events related to
--        // window management (including when creating the window), even when not
--        // interacting with the OS. These should not be revealing the cursor.
--        // Only revealing it if the mouse has actually been moved.
--        cursor_currently_auto_hidden_ = false;
--        SetCursorAutoHideTimer();
--        // There's no need to SetCursor here, mouse messages relevant to the
--        // cursor within the window are always followed by WM_SETCURSOR.
--        cursor_auto_hide_last_screen_pos_ = screen_pos;
-+        screen_pos.y != cursor_auto_hide_last_screen_pos_.y) {
-+      // WM_MOUSEMOVE messages followed by WM_SETCURSOR may be sent for
-+      // reasons not always involving actual mouse movement performed by the
-+      // user. They're sent when the position of the cursor relative to the
-+      // client area has been changed, as well as other events related to
-+      // window management (including when creating the window), even when not
-+      // interacting with the OS. These should not be revealing the cursor.
-+      // Only revealing it if the mouse has actually been moved.
-+      cursor_currently_auto_hidden_ = false;
-+      SetCursorAutoHideTimer();
-+      // There's no need to SetCursor here, mouse messages relevant to the
-+      // cursor within the window are always followed by WM_SETCURSOR.
-+      cursor_auto_hide_last_screen_pos_ = screen_pos;
+@@ -827,16 +873,41 @@ bool Win32Window::HandleMouse(UINT message, WPARAM wParam, LPARAM lParam,
        }
      }
-+    }
    }
++  }
  
    MouseEvent::Button button = MouseEvent::Button::kNone;
    int32_t scroll_y = 0;
-+  //Deftones
++  
++  // Deftones
 +  INPUT ip;
 +  ip.type = INPUT_KEYBOARD;
 +  ip.ki.wScan = 0;
 +  ip.ki.time = 0;
 +  ip.ki.dwExtraInfo = 0;
++
    switch (message) {
 -    case WM_LBUTTONDOWN:
      case WM_LBUTTONUP:
 +      ip.ki.wVk = 0x6E;
 +      ip.ki.dwFlags = KEYEVENTF_KEYUP;
-+    SendInput(1, &ip, sizeof(INPUT));
++      SendInput(1, &ip, sizeof(INPUT));
 +      button = MouseEvent::Button::kLeft;
 +      break;
-+  case WM_LBUTTONDOWN:
++    case WM_LBUTTONDOWN:
 +      ip.ki.wVk = 0x6E;
 +      ip.ki.dwFlags = 0;
 +      SendInput(1, &ip, sizeof(INPUT));
        button = MouseEvent::Button::kLeft;
        break;
      case WM_RBUTTONDOWN:
-+    ip.ki.wVk = 0x6F;
++      ip.ki.wVk = 0x6F;
 +      ip.ki.dwFlags = 0;
 +      SendInput(1, &ip, sizeof(INPUT));
 +      button = MouseEvent::Button::kRight;
@@ -389,13 +354,13 @@ index 1de3e0448..343b18350 100644
        button = MouseEvent::Button::kRight;
        break;
      case WM_MBUTTONDOWN:
-@@ -970,6 +1038,29 @@ void Win32Window::AutoHideCursorTimerCallback(void* parameter,
+@@ -970,6 +1041,29 @@ void Win32Window::AutoHideCursorTimerCallback(void* parameter,
                window.last_cursor_auto_hide_signaled, 0);
  }
  
-+//Deftones
-+DEFINE_double(mouse_interval_x, 40.0, "Mouse X Interval","HID");
-+DEFINE_double(mouse_elapsed_x, 1000.0, "Mouse X Timing","HID");
++// Deftones
++DEFINE_double(mouse_interval_x, 45.0, "Mouse X Interval","HID");
++DEFINE_double(mouse_elapsed_x, 1500.0, "Mouse X Timing","HID");
 +DEFINE_double(mouse_interval_y, 35.0, "Mouse Y Interval","HID");
 +DEFINE_double(mouse_elapsed_y, 800.0, "Mouse Y Timing","HID");
 +
@@ -419,12 +384,14 @@ index 1de3e0448..343b18350 100644
  LRESULT Win32Window::WndProc(HWND hWnd, UINT message, WPARAM wParam,
                               LPARAM lParam) {
    if (message >= WM_MOUSEFIRST && message <= WM_MOUSELAST) {
-@@ -1218,6 +1309,52 @@ LRESULT Win32Window::WndProc(HWND hWnd, UINT message, WPARAM wParam,
+@@ -1217,6 +1311,47 @@ LRESULT Win32Window::WndProc(HWND hWnd, UINT message, WPARAM wParam,
+       }
        // The menu item might have been destroyed by its OnSelected, don't do
        // anything with it here from now on.
-     } break;
-+  //Deftones
-+  case WM_INPUT: {
++    } break;
++	
++	// Deftones
++    case WM_INPUT: {
 +      // The official Microsoft examples are pretty terrible about this.
 +      // Size needs to be non-constant because GetRawInputData() can return the
 +      // size necessary for the RAWINPUT data, which is a weird feature.
@@ -433,33 +400,27 @@ index 1de3e0448..343b18350 100644
 +      GetRawInputData((HRAWINPUT)lParam, RID_INPUT, raw, &size, sizeof(RAWINPUTHEADER));
 +
 +      if (raw->header.dwType == RIM_TYPEMOUSE) {
-+        input.mouse.x = raw->data.mouse.lLastX;
++		input.mouse.x = raw->data.mouse.lLastX;
 +        input.mouse.y = raw->data.mouse.lLastY;
 +
 +        std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
 +        if(abs(input.mouse.x)>=2)
-+    {
-+      if (input.mouse.x > 0) {
-+        SetMouseX(SHRT_MAX,true,now);
-+      } else if (input.mouse.x < 0) {
-+        SetMouseX(SHRT_MIN,false,now);
-+      }
-+        }/*else{
-+      const double elapsed_x  = std::chrono::duration_cast<std::chrono::microseconds>(now - GetLastMouseMoveX()).count() / cvars::mouse_elapsed_x;
-+      if (elapsed_x > cvars::mouse_interval_x) SetMouseX(0,false,now);
-+    }*/
++		{
++			if (input.mouse.x > 0) {
++				SetMouseX(SHRT_MAX,true,now);
++			} else if (input.mouse.x < 0) {
++				SetMouseX(SHRT_MIN,false,now);
++			}
++        }
 +
-+    if(abs(input.mouse.y)>=2)
-+    {
-+      if (input.mouse.y > 0) {
-+        SetMouseY(SHRT_MIN,true,now);
-+      } else if (input.mouse.y < 0) {
-+        SetMouseY(SHRT_MAX,false,now);
-+      }
-+        }/*else{
-+      const double elapsed_y  = std::chrono::duration_cast<std::chrono::microseconds>(now - GetLastMouseMoveY()).count() / cvars::mouse_elapsed_y;
-+      if (elapsed_y > cvars::mouse_interval_y) SetMouseY(0,true,now);
-+    }*/
++		if(abs(input.mouse.y)>=2)
++		{
++			if (input.mouse.y > 0) {
++				SetMouseY(SHRT_MIN,true,now);
++			} else if (input.mouse.y < 0) {
++				SetMouseY(SHRT_MAX,false,now);
++			}
++        }
 +
 +        // Wheel data needs to be pointer casted to interpret an unsigned short as a short, with no conversion
 +        // otherwise it'll overflow when going negative.
@@ -468,18 +429,18 @@ index 1de3e0448..343b18350 100644
 +        /*if (raw->data.mouse.usButtonFlags & RI_MOUSE_WHEEL)
 +          input.mouse.wheel = (*(short*)&raw->data.mouse.usButtonData) / WHEEL_DELTA;*/
 +      }
-+    } break;
+     } break;
    }
  
-   // The window might have been destroyed by the handlers, don't interact with
 diff --git a/src/xenia/ui/window_win.h b/src/xenia/ui/window_win.h
-index dd5d8b978..c43bf97be 100644
+index dd5d8b978..1a2efbafc 100644
 --- a/src/xenia/ui/window_win.h
 +++ b/src/xenia/ui/window_win.h
-@@ -150,6 +150,9 @@ class Win32Window : public Window {
+@@ -150,6 +150,10 @@ class Win32Window : public Window {
    // Whether the cursor has been hidden after the expiration of the timer, and
    // hasn't been revealed yet.
    bool cursor_currently_auto_hidden_ = false;
++
 +  //Deftones
 +  static DWORD WINAPI MouseResetThread(void* parameter);
 +  void MouseResetChecker();

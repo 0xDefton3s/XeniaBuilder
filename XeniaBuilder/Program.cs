@@ -46,7 +46,7 @@ namespace XeniaBuilder
         }
         static void Main(string[] args)
         {
-            string dir = "C:\\Users\\floor\\xenia-canary";
+            string dir = "C:\\Users\\Caner\\xenia-canary";
             string branch = "canary_experimental";
             string x = "";
             string exeDir = Path.GetDirectoryName(Environment.ProcessPath);
