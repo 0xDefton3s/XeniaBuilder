@@ -51,10 +51,10 @@ index ce7ac9bcc..21c7c0f5c 100644
  DEFINE_uint64(vsync_interval, 16,
                "VSYNC interval. Value is frametime in milliseconds.", "GPU");
 diff --git a/src/xenia/hid/winkey/winkey_binding_table.inc b/src/xenia/hid/winkey/winkey_binding_table.inc
-index 253f8fdae..4b986f337 100644
+index 253f8fdae..2cc3c13cc 100644
 --- a/src/xenia/hid/winkey/winkey_binding_table.inc
 +++ b/src/xenia/hid/winkey/winkey_binding_table.inc
-@@ -12,28 +12,35 @@
+@@ -12,28 +12,36 @@
  
  // clang-format off
  XE_HID_WINKEY_BINDING(Guide,       "GUIDE"              , keybind_guide            , "0x08")
@@ -100,6 +100,7 @@ index 253f8fdae..4b986f337 100644
 +XE_HID_WINKEY_BINDING(RThumbRight, "RIGHT_THUMB_RIGHT"  , keybind_right_thumb_right, "0x86")
 +XE_HID_WINKEY_BINDING(RThumbLeft,  "RIGHT_THUMB_LEFT"   , keybind_right_thumb_left , "0x85")
 +XE_HID_WINKEY_BINDING(RThumbPress, "RIGHT_THUMB_PRESSED", keybind_right_thumb      , "0x14"   )
++XE_HID_WINKEY_BINDING(RThumbPress, "RIGHT_THUMB_PRESSED", keybind_right_thumb_2      , "0x4"   )
 +XE_HID_WINKEY_BINDING(X,           "X"                  , keybind_x                , "0x20"   )
 +XE_HID_WINKEY_BINDING(B,           "B"                  , keybind_b                , "0x52")
 +XE_HID_WINKEY_BINDING(B,           "B"                  , keybind_b_2                , "0x08")
@@ -114,6 +115,7 @@ index 253f8fdae..4b986f337 100644
 +XE_HID_WINKEY_BINDING(RShoulder,   "RIGHT_SHOULDER"     , keybind_right_shoulder   , "0x51"   )
 +XE_HID_WINKEY_BINDING(RShoulder,   "RIGHT_SHOULDER"     , keybind_right_shoulder_2   , "0x11"   )
  // clang-format on
+
 diff --git a/src/xenia/hid/winkey/winkey_input_driver.cc b/src/xenia/hid/winkey/winkey_input_driver.cc
 index 8fdb8f6e7..955fe1d82 100644
 --- a/src/xenia/hid/winkey/winkey_input_driver.cc
@@ -359,10 +361,10 @@ index 1de3e0448..77ee69e0a 100644
  }
  
 +// Deftones
-+DEFINE_double(mouse_interval_x, 45.0, "Mouse X Interval","HID");
-+DEFINE_double(mouse_elapsed_x, 1500.0, "Mouse X Timing","HID");
-+DEFINE_double(mouse_interval_y, 35.0, "Mouse Y Interval","HID");
-+DEFINE_double(mouse_elapsed_y, 800.0, "Mouse Y Timing","HID");
++DEFINE_double(mouse_interval_x, 30.0, "Mouse X Interval","HID");
++DEFINE_double(mouse_elapsed_x, 2000.0, "Mouse X Timing","HID");
++DEFINE_double(mouse_interval_y, 25.0, "Mouse Y Interval","HID");
++DEFINE_double(mouse_elapsed_y, 1200.0, "Mouse Y Timing","HID");
 +
 +DWORD WINAPI Win32Window::MouseResetThread(void* parameter) {
 +    Win32Window& window = *static_cast<Win32Window*>(parameter);
